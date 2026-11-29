@@ -1104,6 +1104,38 @@ export function beginStockHandoff() {
   }
 }
 
+/** Show the native project/session browser without turning the override off.
+ *  A fresh draft belongs to the exact bot route, never the canonical chat. */
+export function openSessionsWorkspace(bot?: any): boolean {
+  if (!app.enabled.get() || isSecondaryWindow()) return false
+  const title = bot ? 'Could not start a new session' : 'Could not open Projects & sessions'
+  if (typeof host?.revealPane !== 'function' || typeof host?.setWorkspaceScope !== 'function' || (bot && typeof host?.newChat !== 'function')) {
+    host?.notify?.({ kind: 'error', title, message: 'Update Hermes Desktop to use this action.' })
+    return false
+  }
+  const route = bot ? resolveBotConnectionRoute(freshBot(bot)).route : null
+  if (bot && !route) {
+    host?.notify?.({ kind: 'error', title, message: 'This bot’s exact connection is not known yet. Try again when its roster row is ready.' })
+    return false
+  }
+  const wasPeeking = stock?.isPeeking()
+  stock?.startPeek()
+  endGrace?.()
+  try {
+    host.setWorkspaceScope('sessions')
+    host.revealPane('sessions')
+    if (route) {
+      host.newChat(route)
+      host.revealPane('workspace')
+    }
+    return true
+  } catch (error) {
+    if (!wasPeeking) stock?.endPeek()
+    host?.notifyError?.(error, title)
+    return false
+  }
+}
+
 /** The bot a fallback acts on, its Bot Chat row and the stored id to open. */
 function chatTarget(bot?: any): { target: any; canonical: any; storedId: string } {
   const state = controller?.get?.()
@@ -2059,6 +2091,21 @@ export function toggleSidebar(): boolean {
   }
 }
 
+/** Open Hermes's file browser for its current workspace. No bot path is
+ * passed: the native browser owns workspace selection and file access. */
+export function openWorkspaceFiles(): boolean {
+  try {
+    if (app.ctx?.runAction?.('view.showFiles')?.ok === true) {
+      host?.revealPane?.('files')
+      return true
+    }
+  } catch {
+    /* An older or unavailable workspace action must not open another path. */
+  }
+  host?.notify?.({ kind: 'error', title: 'Could not open workspace files', message: 'This window could not open the Hermes file browser.' })
+  return false
+}
+
 // ── sidebar footer: the person and Hermes settings ───────────────────────
 
 /** Hermes Settings through the plugin door (`ctx.runAction('nav.settings')`,
@@ -2261,7 +2308,11 @@ export function backToOverride() {
   } catch {
     /* fine */
   }
-  scheduleClaim()
+  if (app.enabled.get() && !isSecondaryWindow()) {
+    hermesView = null
+    const bot = findBot(app.selectedKey.get())
+    ensureWorkspace(bot ? chatTabTitle(bot) : 'Chat')
+  }
 }
 
 // ── read-only self-check ─────────────────────────────────────────────────

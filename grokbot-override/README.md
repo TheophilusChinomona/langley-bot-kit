@@ -52,6 +52,15 @@ go back to the override's tab or roster.
   **Bots** tab in the sidebar; clicking a bot opens its chat in a main-area tab captioned with the bot's
   name (it follows the bot you switch to). Off: stock Bot Mode is back at once. The override stays off in
   Hermes's HUD window (`?win=hud`), which has no sidebar.
+- **Projects & sessions** in the Bots sidebar opens Hermes's native Sessions sidebar. Reopen a saved
+  session there, or use a project's **+** to start a session in its folder. **Sessions → New session** in
+  a Bot Chat opens a separate Hermes draft with that exact bot. Neither action clears or forks the main
+  Bot Chat. Project sessions use Hermes's native chat view; click the Grokbot **Bots** tab and pick a bot,
+  or use **Grokbot Override: back to the override roster** in the palette to return.
+- **Files** in the Bots sidebar (or **Sessions → Workspace files** in a Bot Chat) opens Hermes's
+  native file browser. To browse a particular project's files, open a session in that project and
+  use Hermes's **Show file browser** command. The browser follows Hermes's active workspace, not
+  the selected bot in the roster.
 - **Grokbot Override: open Hermes Bot Mode for this bot**: shows the stock Bots tab and opens this
   bot's Bot Chat there, always with the bot's exact connection route. A bot whose route is not known
   yet (a remote row still loading) is refused with a message instead: Hermes given only a profile name

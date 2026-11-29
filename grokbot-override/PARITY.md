@@ -16,7 +16,7 @@ hides the stock **Bots** tab with CSS while the override is on, and every capabi
 
 While the override is on it also hides Hermes's top tab strip and the sidebar's "BOTS" tab label with scoped CSS (the
 header band stays as the window drag region beside the traffic lights; lower zones are untouched), and toggling the
-override off or any Bot Mode peek brings them back at once (`src/core/stock.js` `hideTopStripCss`, test
+override off or opening stock Bot Mode or **Projects & sessions** brings them back at once (`src/core/stock.js` `hideTopStripCss`, test
 `test/stock.test.mjs`). The same style, with the same lifetime, also hides the bottom status bar, makes the titlebar
 icon clusters on both sides invisible and click-through (still mounted), hides native scrollbars in the roster's
 sidebar zone, and turns Hermes's own sidebar | workspace sash hairline solid (`hideWindowChromeCss`).
@@ -26,7 +26,8 @@ class names and CSS (`src/ui/styles-ref.ts`, adapted by `refCss()`: scoped to `[
 lengths / 0.896 for Hermes's zoom; glue in `src/ui/styles-adapt.ts`). The sidebar's top row is sidebar toggle (Hermes's
 own `view.toggleSidebar` through `ctx.runAction`, drawn only when the host offers it; the chat header shows it while the
 sidebar is collapsed), search and +; the roster filters moved into the search field. The chat header is the bot pill,
-a details toggle while the panel is closed, and one Share pill whose menu holds "Open another chat beside this one".
+a details toggle while the panel is closed, and a Sessions menu for a fresh native draft, the native Sessions sidebar,
+or a second view of the existing Bot Chat.
 Bubbles group by sender within five minutes (`src/core/groups.js`) with tail corners and hover times; message actions
 float beside the message on hover (right of a bot message, left of yours; out of flow, so hovering never moves the
 transcript or covers the next bubble). Tests: `test/look-pass5.test.mjs`, `test/look9-card-scroll.test.mjs`.

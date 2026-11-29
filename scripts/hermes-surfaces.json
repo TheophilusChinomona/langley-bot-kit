@@ -213,6 +213,9 @@
    "revealPane": [
     "Grokbot Override"
    ],
+   "setWorkspaceScope": [
+    "Grokbot Override"
+   ],
    "state": [
     "Computer viewer",
     "Grokbot Override"

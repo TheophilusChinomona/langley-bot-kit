@@ -1,6 +1,6 @@
 // Look pass 5: the reference layout CSS applied 1:1 (scoped, zoom-scaled,
 // tokens renamed), message groups with tail corners and hover times, the
-// header's Share pill, the sidebar's toggle / search / + row with the
+// header's Sessions pill, the sidebar's toggle / search / + row with the
 // filters in the search field, and markdown inside bubbles.
 
 import assert from 'node:assert/strict'
@@ -94,13 +94,13 @@ body { font-size: var(--text-sm); }
 
 // ── the screen ───────────────────────────────────────────────────────────
 
-test('header: the bot pill, a details toggle only while the panel is closed, and one Share pill holding "open another chat"', { skip }, async t => {
+test('header: the bot pill, a details toggle only while the panel is closed, and one Sessions menu', { skip }, async t => {
   const { render, MD_ITEMS } = await load(t)
   const closed = bodyOf(render({ theme: 'light', botIndex: 1, items: MD_ITEMS, busy: false, panelOpen: false }))
   assert.match(closed, /class="chat__pill gbo-head-pill"/)
-  assert.match(closed, /class="share-btn" aria-label="Share" title="Share" aria-haspopup="menu"[^>]*>Share</)
+  assert.match(closed, /class="share-btn" aria-label="Sessions" title="Sessions" aria-haspopup="menu"[^>]*>Sessions</)
   assert.ok(closed.includes('aria-label="Show profile"'), 'details toggle while closed')
-  assert.ok(!closed.includes('aria-label="Open another chat beside this one"'), 'that action is in the Share menu')
+  assert.ok(!closed.includes('aria-label="Open Bot Chat beside this one"'), 'that action is in the Sessions menu')
   const open = bodyOf(render({ theme: 'light', botIndex: 1, items: MD_ITEMS, busy: false }))
   assert.ok(!open.includes('aria-label="Show profile"'), 'no toggle while the panel shows (its X and the pill close it)')
   assert.ok(open.includes('aria-label="Close profile"'))
