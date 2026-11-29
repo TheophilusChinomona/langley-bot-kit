@@ -1,4 +1,4 @@
-// Review C-R2-02 (T7): an override chat open in a side tab (Share → Open
+// Review C-R2-02 (T7): an override chat open in a side tab (Sessions → Open
 // another chat beside this one) sends native notifications too, while the
 // main tab shows another bot: reply, approval and input needed. A bot open in
 // both tabs notifies once per reply. Built plugin.js under Hermes's loader,
@@ -26,8 +26,8 @@ test('native notifications: a side-tab chat notifies while the main tab shows an
   await waitFor(() => mainEl.textContent.includes('hello security'), 'security in the main tab')
 
   // Security beside, then the main tab follows Scholar.
-  mainEl.querySelector('button[aria-label="Share"]').click()
-  ;(await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].find(el => el.textContent.includes('Open another chat beside this one')), 'the Share menu')).click()
+  mainEl.querySelector('button[aria-label="Sessions"]').click()
+  ;(await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].find(el => el.textContent.includes('Open Bot Chat beside this one')), 'the Sessions menu')).click()
   const [sideId, side] = await waitFor(() => [...workspaces.entries()].find(([id]) => String(id).startsWith('grokbot-override-tab-')), 'the side tab')
   const sideEl = mount(side.render)
   await waitFor(() => sideEl.textContent.includes('hello security'), 'security in the side tab')

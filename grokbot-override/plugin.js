@@ -50725,6 +50725,7 @@ var ADAPT_SRC = (
 
 /* ── roster: search field (with the filters), sections, rows ────────── */
 .gbo-search-row { padding: 0 12px 8px; }
+.gbo-workspace-links { display: flex; gap: 12px; flex-wrap: wrap; }
 .gbo-search.text-input { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 4px 0 10px; cursor: text; }
 .gbo-search.text-input:focus-within { border-color: var(--color-border-focus); box-shadow: 0 0 0 3px #1E86FC22; }
 .gbo-search > svg { width: 14px; height: 14px; opacity: 0.56; flex: none; }
@@ -52949,6 +52950,35 @@ function beginStockHandoff() {
   } catch {
   }
 }
+function openSessionsWorkspace(bot) {
+  if (!app.enabled.get() || isSecondaryWindow()) return false;
+  const title = bot ? "Could not start a new session" : "Could not open Projects & sessions";
+  if (typeof host2?.revealPane !== "function" || typeof host2?.setWorkspaceScope !== "function" || bot && typeof host2?.newChat !== "function") {
+    host2?.notify?.({ kind: "error", title, message: "Update Hermes Desktop to use this action." });
+    return false;
+  }
+  const route = bot ? resolveBotConnectionRoute(freshBot(bot)).route : null;
+  if (bot && !route) {
+    host2?.notify?.({ kind: "error", title, message: "This bot’s exact connection is not known yet. Try again when its roster row is ready." });
+    return false;
+  }
+  const wasPeeking = stock?.isPeeking();
+  stock?.startPeek();
+  endGrace?.();
+  try {
+    host2.setWorkspaceScope("sessions");
+    host2.revealPane("sessions");
+    if (route) {
+      host2.newChat(route);
+      host2.revealPane("workspace");
+    }
+    return true;
+  } catch (error) {
+    if (!wasPeeking) stock?.endPeek();
+    host2?.notifyError?.(error, title);
+    return false;
+  }
+}
 function chatTarget(bot) {
   const state = controller?.get?.();
   const target = freshBot(bot || state?.bot || findBot(app.selectedKey.get()));
@@ -53678,6 +53708,17 @@ function toggleSidebar() {
     return false;
   }
 }
+function openWorkspaceFiles() {
+  try {
+    if (app.ctx?.runAction?.("view.showFiles")?.ok === true) {
+      host2?.revealPane?.("files");
+      return true;
+    }
+  } catch {
+  }
+  host2?.notify?.({ kind: "error", title: "Could not open workspace files", message: "This window could not open the Hermes file browser." });
+  return false;
+}
 function canOpenSettings() {
   const ctx = app.ctx;
   if (typeof ctx?.runAction !== "function") return false;
@@ -53826,7 +53867,11 @@ function backToOverride() {
     host2?.revealPane?.(OVERRIDE_ROSTER_PANE_ID);
   } catch {
   }
-  scheduleClaim();
+  if (app.enabled.get() && !isSecondaryWindow()) {
+    hermesView = null;
+    const bot = findBot(app.selectedKey.get());
+    ensureWorkspace(bot ? chatTabTitle(bot) : "Chat");
+  }
 }
 async function selfCheck({ notify: notify2 = true } = {}) {
   const report = { at: (/* @__PURE__ */ new Date()).toISOString(), plugin: PLUGIN_ID, steps: [] };
@@ -63883,10 +63928,15 @@ function ChatWorkspace({ slot = mainSlot } = {}) {
           /* @__PURE__ */ jsx28(
             MenuButton,
             {
-              label: "Share",
+              label: "Sessions",
               className: "share-btn",
-              entries: [{ label: "Open another chat beside this one", icon: /* @__PURE__ */ jsx28(IconOpen, {}), onSelect: () => openBotInNewTab(bot) }],
-              children: "Share"
+              entries: [
+                { label: "New session", onSelect: () => openSessionsWorkspace(bot) },
+                { label: "Projects & sessions", onSelect: () => openSessionsWorkspace() },
+                { label: "Workspace files", onSelect: openWorkspaceFiles },
+                { label: "Open Bot Chat beside this one", icon: /* @__PURE__ */ jsx28(IconOpen, {}), onSelect: () => openBotInNewTab(bot) }
+              ],
+              children: "Sessions"
             }
           )
         ] })
@@ -64426,6 +64476,10 @@ function RosterPane() {
         /* @__PURE__ */ jsx31(MenuButton, { entries: newMenuEntries(), label: "New bot or group", className: "icon-btn", children: /* @__PURE__ */ jsx31(IconPlus, {}) })
       ] })
     ] }),
+    /* @__PURE__ */ jsxs28("div", { className: "gbo-search-row gbo-workspace-links", children: [
+      /* @__PURE__ */ jsx31("button", { type: "button", className: "gbo-link-btn", onClick: () => openSessionsWorkspace(), children: "Projects & sessions" }),
+      /* @__PURE__ */ jsx31("button", { type: "button", className: "gbo-link-btn", onClick: openWorkspaceFiles, children: "Files" })
+    ] }),
     showSearchBox ? /* @__PURE__ */ jsx31("div", { className: "gbo-search-row", children: /* @__PURE__ */ jsxs28("label", { className: "text-input gbo-search", children: [
       /* @__PURE__ */ jsx31(IconSearch, {}),
       /* @__PURE__ */ jsx31(
@@ -64928,6 +64982,16 @@ var index_default = {
           label: "Grokbot Override: open Hermes Bot Mode for this bot",
           keywords: ["bot mode", "stock", "fallback", "hermes"],
           run: () => void openInBotMode(void 0)
+        }
+      },
+      {
+        id: "palette-sessions",
+        area: PALETTE_AREA2,
+        data: {
+          id: `${PLUGIN_ID}.sessions`,
+          label: "Grokbot Override: open Projects & sessions",
+          keywords: ["workspace", "projects", "sessions", "history"],
+          run: () => openSessionsWorkspace()
         }
       },
       {

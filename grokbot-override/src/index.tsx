@@ -2,7 +2,7 @@
 // on the Hermes engine. Bot Mode itself is never removed or disabled; see
 // PARITY.md for what this screen does and where it hands back to Bot Mode.
 
-import { app, backToOverride, findBot, isPinnedTop, openInBotMode, PLUGIN_ID, PROBE, selectBot, selfCheck, setEnabled, setRenderers, setShowWork, start, stop, toggleTopPin } from './ui/app'
+import { app, backToOverride, findBot, isPinnedTop, openInBotMode, openSessionsWorkspace, PLUGIN_ID, PROBE, selectBot, selfCheck, setEnabled, setRenderers, setShowWork, start, stop, toggleTopPin } from './ui/app'
 import { OverrideBoundary } from './ui/Boundary'
 import { ChatWorkspace } from './ui/Chat'
 import { primeModelOptions } from './ui/ProfileConfig'
@@ -183,6 +183,16 @@ export default {
           label: 'Grokbot Override: open Hermes Bot Mode for this bot',
           keywords: ['bot mode', 'stock', 'fallback', 'hermes'],
           run: () => void openInBotMode(undefined)
+        }
+      },
+      {
+        id: 'palette-sessions',
+        area: PALETTE_AREA,
+        data: {
+          id: `${PLUGIN_ID}.sessions`,
+          label: 'Grokbot Override: open Projects & sessions',
+          keywords: ['workspace', 'projects', 'sessions', 'history'],
+          run: () => openSessionsWorkspace()
         }
       },
       {

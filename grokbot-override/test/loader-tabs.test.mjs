@@ -13,9 +13,9 @@ test('loader-faithful: a second chat tab opens beside the main one and keeps its
   const mainEl = mount((await waitFor(() => workspaces.get('grokbot-override'), 'main tab')).render)
   await waitFor(() => mainEl.textContent.includes('hello security'), 'main transcript')
 
-  // Share (the header's one pill) holds "Open another chat beside this one".
-  mainEl.querySelector('button[aria-label="Share"]').click()
-  ;(await waitFor(() => [...mainEl.querySelectorAll('[role="menuitem"]')].find(el => el.textContent.includes('Open another chat beside this one')), 'the Share menu')).click()
+  // The Sessions menu distinguishes another view from a fresh session.
+  mainEl.querySelector('button[aria-label="Sessions"]').click()
+  ;(await waitFor(() => [...mainEl.querySelectorAll('[role="menuitem"]')].find(el => el.textContent.includes('Open Bot Chat beside this one')), 'the Sessions menu')).click()
   const [tabId, tab] = await waitFor(() => [...workspaces.entries()].find(([id]) => id.startsWith('grokbot-override-tab-')), 'the extra tab')
   assert.deepEqual(tab.dock, { pane: 'plugin-workspace:grokbot-override', pos: 'right' }, 'docked beside the main chat')
   const tabEl = mount(tab.render)

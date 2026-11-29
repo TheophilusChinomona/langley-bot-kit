@@ -1,4 +1,4 @@
-// The chat tab: floating header (bot pill, Share), transcript (time dividers,
+// The chat tab: floating header (bot pill, Sessions), transcript (time dividers,
 // grouped bubbles with hover times, tool activity, thinking, approval cards),
 // composer, and the profile panel. Markup uses the reference layout's class
 // names (chat__header, transcript, group, bubble, card, activity-line,
@@ -20,7 +20,7 @@ import { streamSafeParts } from '../core/streamSafe.js'
 import { previewStartHeight } from '../core/directives.js'
 import { withEmailDrafts } from '../core/emailDrafts.js'
 import { FAILED_TITLE, STILL_FAILING_TITLE, withTurnCards } from '../core/turnError.js'
-import { app, canToggleSidebar, type ChatSlot, findBot, freshBot, mainSlot, metaFor, noteTranscript, openBotInNewTab, openInBotMode, resetPanelWidth, selectBot, setPanelOpen, startPanelResize, stockHandoffProblem, toggleSidebar } from './app'
+import { app, canToggleSidebar, type ChatSlot, findBot, freshBot, mainSlot, metaFor, noteTranscript, openBotInNewTab, openInBotMode, openSessionsWorkspace, openWorkspaceFiles, resetPanelWidth, selectBot, setPanelOpen, startPanelResize, stockHandoffProblem, toggleSidebar } from './app'
 import { roster2 } from './rosterStores'
 import { newChatWith } from './rosterActions'
 import { BotAvatar, botColor } from './Avatar'
@@ -831,20 +831,23 @@ export function ChatWorkspace({ slot = mainSlot }: { slot?: ChatSlot } = {}) {
             </button>
           </span>
           <div className="chat__header-right gbo-head-right">
-            {/* The reference header: a details toggle only while the panel
-                is closed (the panel closes from its own X or the pill),
-                then Share. */}
+            {/* The details toggle appears only while the panel is closed. */}
             {!extra && !shown ? (
               <button type="button" className="icon-btn icon-btn--bordered gbo-panel-toggle" title="Show profile" aria-label="Show profile" aria-expanded={false} onClick={togglePanel}>
                 <IconPanel />
               </button>
             ) : null}
             <MenuButton
-              label="Share"
+              label="Sessions"
               className="share-btn"
-              entries={[{ label: 'Open another chat beside this one', icon: <IconOpen />, onSelect: () => openBotInNewTab(bot) }]}
+              entries={[
+                { label: 'New session', onSelect: () => openSessionsWorkspace(bot) },
+                { label: 'Projects & sessions', onSelect: () => openSessionsWorkspace() },
+                { label: 'Workspace files', onSelect: openWorkspaceFiles },
+                { label: 'Open Bot Chat beside this one', icon: <IconOpen />, onSelect: () => openBotInNewTab(bot) }
+              ]}
             >
-              Share
+              Sessions
             </MenuButton>
           </div>
         </header>

@@ -22,7 +22,9 @@ import {
   deleteOwnSection,
   loadUserName,
   metaFor,
+  openSessionsWorkspace,
   openSettings,
+  openWorkspaceFiles,
   renameOwnSection,
   selectBot,
   toggleOwnSection,
@@ -351,6 +353,14 @@ export function RosterPane() {
             <IconPlus />
           </MenuButton>
         </div>
+      </div>
+      <div className="gbo-search-row gbo-workspace-links">
+        <button type="button" className="gbo-link-btn" onClick={() => openSessionsWorkspace()}>
+          Projects &amp; sessions
+        </button>
+        <button type="button" className="gbo-link-btn" onClick={openWorkspaceFiles}>
+          Files
+        </button>
       </div>
       {showSearchBox ? (
         <div className="gbo-search-row">

@@ -62,6 +62,7 @@ const ADAPT_SRC = /* css */ `
 
 /* ── roster: search field (with the filters), sections, rows ────────── */
 .gbo-search-row { padding: 0 12px 8px; }
+.gbo-workspace-links { display: flex; gap: 12px; flex-wrap: wrap; }
 .gbo-search.text-input { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 4px 0 10px; cursor: text; }
 .gbo-search.text-input:focus-within { border-color: var(--color-border-focus); box-shadow: 0 0 0 3px #1E86FC22; }
 .gbo-search > svg { width: 14px; height: 14px; opacity: 0.56; flex: none; }

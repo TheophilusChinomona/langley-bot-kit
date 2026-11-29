@@ -101,9 +101,9 @@ test('loader: normal clicks keep the override screen; a plugin reload takes the 
   assert.deepEqual(actions, ['view.toggleSidebar'])
   stays('sidebar toggle')
 
-  // 5. Share → Open another chat beside this one: a SIDE pane, never ours replaced.
-  mainEl.querySelector('button[aria-label="Share"]').click()
-  ;(await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].find(el => el.textContent.includes('Open another chat beside this one')), 'the Share menu')).click()
+  // 5. Sessions → Open Bot Chat beside this one: a SIDE pane, never ours replaced.
+  mainEl.querySelector('button[aria-label="Sessions"]').click()
+  ;(await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].find(el => el.textContent.includes('Open Bot Chat beside this one')), 'the Sessions menu')).click()
   const [, side] = await waitFor(() => [...workspaces.entries()].find(([id]) => id.startsWith('grokbot-override-tab-')), 'the side tab')
   assert.deepEqual(side.dock, { pane: MAIN, pos: 'right' }, 'docked to the right of the main chat')
   stays('open beside')
